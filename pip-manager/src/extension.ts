@@ -10,6 +10,7 @@ import { installPackageCommand, installFromRequirementsCommand } from './command
 import { uninstallPackageCommand } from './commands/uninstallCommands';
 import { autoInstallFromImportsCommand } from './commands/autoInstallCommand';
 import { showDependenciesCommand } from './commands/dependencyCommands';
+import { generateRequirementsCommand } from './commands/requirementsCommands';
 
 export function activate(context: vscode.ExtensionContext) {
     console.log('Pip Manager extension is now active!');
@@ -79,6 +80,9 @@ export function activate(context: vscode.ExtensionContext) {
         }),
         vscode.commands.registerCommand('pipManager.showDependencies', (item) => {
             showDependenciesCommand(analyzer, item, stateManager);
+        }),
+        vscode.commands.registerCommand('pipManager.generateRequirements', () => {
+            generateRequirementsCommand(executor, analyzer, stateManager);
         })
     );
 
