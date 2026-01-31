@@ -12,6 +12,7 @@
   ],
   "activationEvents": [
     "onCommand:pipManager.createVenv",
+    "onCommand:pipManager.searchPackage",
     "onView:installedPackages",
     "onView:pythonEnvironments",
     "workspaceContains:**/*.py",

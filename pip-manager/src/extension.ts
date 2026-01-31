@@ -4,6 +4,7 @@ import { EnvironmentDetector } from './services/EnvironmentDetector';
 import { ImportScanner } from './services/ImportScanner';
 import { DependencyAnalyzer } from './services/DependencyAnalyzer';
 import { PackageStateManager } from './services/PackageStateManager';
+import { PyPIClient } from './services/PyPIClient';
 import { PackageTreeProvider } from './providers/PackageTreeProvider';
 import { EnvironmentTreeProvider } from './providers/EnvironmentTreeProvider';
 import { installPackageCommand, installFromRequirementsCommand } from './commands/installCommands';
@@ -12,6 +13,7 @@ import { autoInstallFromImportsCommand } from './commands/autoInstallCommand';
 import { showDependenciesCommand } from './commands/dependencyCommands';
 import { generateRequirementsCommand } from './commands/requirementsCommands';
 import { createVenvCommand, switchEnvironmentCommand } from './commands/environmentCommands';
+import { searchPackageCommand } from './commands/searchCommands';
 
 export function activate(context: vscode.ExtensionContext) {
     console.log('Pip Manager extension is now active!');
@@ -22,6 +24,7 @@ export function activate(context: vscode.ExtensionContext) {
     const scanner = new ImportScanner();
     const stateManager = new PackageStateManager(context);
     const analyzer = new DependencyAnalyzer(executor);
+    const pypiClient = new PyPIClient();
 
     // Initialize tree providers
     const packageTreeProvider = new PackageTreeProvider(executor);
@@ -90,6 +93,9 @@ export function activate(context: vscode.ExtensionContext) {
         }),
         vscode.commands.registerCommand('pipManager.switchEnvironment', () => {
             switchEnvironmentCommand(executor, detector, packageTreeProvider);
+        }),
+        vscode.commands.registerCommand('pipManager.searchPackage', () => {
+            searchPackageCommand(pypiClient, executor, packageTreeProvider, stateManager);
         })
     );
 
