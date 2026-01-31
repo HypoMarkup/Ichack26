@@ -36,19 +36,23 @@
       },
       {
         "command": "pipManager.searchPackage",
-        "title": "Pip: Search PyPI"
+        "title": "Pip: Search PyPI",
+        "icon": "$(search)"
       },
       {
         "command": "pipManager.autoInstallFromImports",
-        "title": "Pip: Install Missing Imports"
+        "title": "Pip: Install Missing Imports",
+        "icon": "$(desktop-download)"
       },
       {
         "command": "pipManager.installFromRequirements",
-        "title": "Pip: Install from requirements.txt"
+        "title": "Pip: Install from requirements.txt",
+        "icon": "$(file-text)"
       },
       {
         "command": "pipManager.generateRequirements",
-        "title": "Pip: Generate requirements.txt"
+        "title": "Pip: Generate requirements.txt",
+        "icon": "$(save)"
       },
       {
         "command": "pipManager.switchEnvironment",
@@ -94,9 +98,29 @@
     "menus": {
       "view/title": [
         {
+          "command": "pipManager.autoInstallFromImports",
+          "when": "view == installedPackages",
+          "group": "navigation@1"
+        },
+        {
+          "command": "pipManager.installFromRequirements",
+          "when": "view == installedPackages",
+          "group": "navigation@2"
+        },
+        {
+          "command": "pipManager.searchPackage",
+          "when": "view == installedPackages",
+          "group": "navigation@3"
+        },
+        {
+          "command": "pipManager.generateRequirements",
+          "when": "view == installedPackages",
+          "group": "navigation@4"
+        },
+        {
           "command": "pipManager.refreshPackages",
           "when": "view == installedPackages",
-          "group": "navigation"
+          "group": "navigation@5"
         },
         {
           "command": "pipManager.createVenv",
