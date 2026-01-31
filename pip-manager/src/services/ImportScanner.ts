@@ -19,16 +19,52 @@ export class ImportScanner {
         'dotenv': 'python-dotenv',
     };
 
-    // Common standard library modules (partial list)
+    // Common standard library modules (comprehensive list)
     private readonly STDLIB_MODULES = [
+        // Core
         'os', 'sys', 'json', 'math', 'random', 'datetime', 'time',
         're', 'pathlib', 'collections', 'itertools', 'functools',
         'typing', 'dataclasses', 'enum', 'abc', 'contextlib',
-        'argparse', 'logging', 'subprocess', 'threading', 'multiprocessing',
-        'asyncio', 'unittest', 'csv', 'html', 'xml', 'email',
-        'urllib', 'http', 'socket', 'ssl', 'hashlib', 'secrets',
-        'io', 'shutil', 'glob', 'tempfile', 'pickle', 'sqlite3',
-        'warnings', 'traceback', 'inspect', 'copy', 'operator'
+        // I/O and files
+        'io', 'shutil', 'glob', 'tempfile', 'pickle', 'fileinput',
+        'linecache', 'configparser', 'filecmp', 'fnmatch',
+        // Data structures
+        'array', 'bisect', 'heapq', 'queue', 'struct', 'weakref',
+        'copy', 'pprint', 'reprlib', 'graphlib',
+        // Text processing
+        'string', 'textwrap', 'unicodedata', 'stringprep', 'difflib',
+        // Binary data
+        'codecs', 'base64', 'binhex', 'binascii', 'quopri', 'uu',
+        // Networking
+        'urllib', 'http', 'socket', 'ssl', 'select', 'selectors',
+        'socketserver', 'webbrowser', 'ftplib', 'poplib', 'imaplib',
+        'smtplib', 'telnetlib', 'uuid', 'ipaddress',
+        // Internet data
+        'email', 'mimetypes', 'html', 'xml', 'json',
+        // Development
+        'unittest', 'doctest', 'pdb', 'timeit', 'trace', 'traceback',
+        'inspect', 'dis', 'ast', 'importlib', 'pkgutil', 'modulefinder',
+        // System
+        'argparse', 'getopt', 'logging', 'subprocess', 'platform',
+        'ctypes', 'errno', 'signal', 'atexit', 'sysconfig',
+        // Concurrency
+        'threading', 'multiprocessing', 'concurrent', 'asyncio',
+        '_thread', 'dummy_threading',
+        // Data persistence
+        'sqlite3', 'shelve', 'dbm', 'marshal',
+        // Compression
+        'zlib', 'gzip', 'bz2', 'lzma', 'zipfile', 'tarfile',
+        // Crypto
+        'hashlib', 'hmac', 'secrets',
+        // OS specific
+        'posix', 'pwd', 'grp', 'termios', 'tty', 'pty', 'fcntl',
+        'resource', 'syslog', 'curses', 'msvcrt', 'winreg', 'winsound',
+        // Misc
+        'warnings', 'operator', 'calendar', 'locale', 'gettext',
+        'cmd', 'shlex', 'statistics', 'decimal', 'fractions', 'numbers',
+        'cmath', 'token', 'keyword', 'tokenize', 'symbol', 'parser',
+        'code', 'codeop', 'formatter', 'msilib', 'distutils', 'venv',
+        'ensurepip', 'zipapp', 'pydoc', 'test'
     ];
 
     async scanFile(filePath: string): Promise<ImportInfo[]> {
@@ -78,9 +114,12 @@ export class ImportScanner {
             return [];
         }
 
+        // Exclude patterns for directories we don't want to scan
+        const excludePattern = '{**/node_modules/**,**/.venv/**,**/venv/**,**/env/**,**/virtualenv/**,**/__pycache__/**,**/site-packages/**,**/.git/**,**/build/**,**/dist/**}';
+
         // Scan both .py and .ipynb files
-        const pythonFiles = await vscode.workspace.findFiles('**/*.py', '**/node_modules/**');
-        const notebookFiles = await vscode.workspace.findFiles('**/*.ipynb', '**/node_modules/**');
+        const pythonFiles = await vscode.workspace.findFiles('**/*.py', excludePattern);
+        const notebookFiles = await vscode.workspace.findFiles('**/*.ipynb', excludePattern);
 
         const allImports: ImportInfo[] = [];
 

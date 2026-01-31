@@ -12,7 +12,7 @@ import { uninstallPackageCommand } from './commands/uninstallCommands';
 import { autoInstallFromImportsCommand } from './commands/autoInstallCommand';
 import { showDependenciesCommand } from './commands/dependencyCommands';
 import { generateRequirementsCommand } from './commands/requirementsCommands';
-import { createVenvCommand, switchEnvironmentCommand } from './commands/environmentCommands';
+import { createVenvCommand, switchEnvironmentCommand, deleteVenvCommand } from './commands/environmentCommands';
 import { searchPackageCommand } from './commands/searchCommands';
 
 export function activate(context: vscode.ExtensionContext) {
@@ -27,7 +27,7 @@ export function activate(context: vscode.ExtensionContext) {
     const pypiClient = new PyPIClient();
 
     // Initialize tree providers
-    const packageTreeProvider = new PackageTreeProvider(executor);
+    const packageTreeProvider = new PackageTreeProvider(executor, stateManager);
     const envTreeProvider = new EnvironmentTreeProvider(detector);
 
     // Register tree views and listen for visibility changes
@@ -96,6 +96,9 @@ export function activate(context: vscode.ExtensionContext) {
         }),
         vscode.commands.registerCommand('pipManager.searchPackage', () => {
             searchPackageCommand(pypiClient, executor, packageTreeProvider, stateManager);
+        }),
+        vscode.commands.registerCommand('pipManager.deleteVenv', (item) => {
+            deleteVenvCommand(item, envTreeProvider, packageTreeProvider);
         })
     );
 

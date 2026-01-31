@@ -1,8 +1,9 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
+import * as fs from 'fs';
 import { PythonExecutor } from '../services/PythonExecutor';
 import { EnvironmentDetector, PythonEnvironment } from '../services/EnvironmentDetector';
-import { EnvironmentTreeProvider } from '../providers/EnvironmentTreeProvider';
+import { EnvironmentTreeProvider, EnvironmentItem } from '../providers/EnvironmentTreeProvider';
 import { PackageTreeProvider } from '../providers/PackageTreeProvider';
 
 export async function createVenvCommand(
@@ -142,4 +143,121 @@ async function activateEnvironment(
     if (reload === 'Reload') {
         vscode.commands.executeCommand('workbench.action.reloadWindow');
     }
+}
+
+export async function deleteVenvCommand(
+    item: EnvironmentItem,
+    envTreeProvider: EnvironmentTreeProvider,
+    packageTreeProvider: PackageTreeProvider
+): Promise<void> {
+    const env = item.environment;
+
+    // Safety check 1: Only allow deleting venv type environments
+    if (env.type !== 'venv') {
+        vscode.window.showErrorMessage('Can only delete virtual environments, not system Python installations');
+        return;
+    }
+
+    // Safety check 2: Verify the path is valid and safe to delete
+    if (!isSafeToDelete(env.path)) {
+        vscode.window.showErrorMessage('Cannot delete this environment - path is not safe or not a valid venv');
+        return;
+    }
+
+    // Safety check 3: Verify it's actually a venv by checking for venv markers
+    if (!isValidVenv(env.path)) {
+        vscode.window.showErrorMessage('This does not appear to be a valid virtual environment');
+        return;
+    }
+
+    // Get the venv directory name for display
+    const venvName = path.basename(env.path);
+
+    // Show confirmation dialog with warning
+    const confirmation = await vscode.window.showWarningMessage(
+        `Delete virtual environment "${venvName}"?`,
+        {
+            modal: true,
+            detail: `This will permanently delete:\n${env.path}\n\nThis action cannot be undone.`
+        },
+        'Delete',
+        'Cancel'
+    );
+
+    if (confirmation !== 'Delete') {
+        return;
+    }
+
+    try {
+        await vscode.window.withProgress({
+            location: vscode.ProgressLocation.Notification,
+            title: `Deleting virtual environment: ${venvName}...`,
+            cancellable: false
+        }, async () => {
+            // Recursively delete the venv directory
+            await fs.promises.rm(env.path, { recursive: true, force: true });
+        });
+
+        vscode.window.showInformationMessage(`Successfully deleted virtual environment: ${venvName}`);
+
+        // Refresh the environment tree
+        await envTreeProvider.refresh();
+
+        // If the deleted venv was active, refresh packages too
+        packageTreeProvider.refresh();
+    } catch (error) {
+        vscode.window.showErrorMessage(`Failed to delete virtual environment: ${error}`);
+    }
+}
+
+function isSafeToDelete(venvPath: string): boolean {
+    // Safety check 1: Path must be absolute and reasonable length
+    if (!path.isAbsolute(venvPath) || venvPath.length < 10) {
+        return false;
+    }
+
+    // Safety check 2: Path must not be a root directory or system directory
+    const normalizedPath = path.normalize(venvPath);
+    const systemPaths = ['/', '/usr', '/bin', '/etc', '/var', '/opt', '/home',
+                         'C:\\', 'C:\\Windows', 'C:\\Program Files', 'C:\\Users'];
+
+    for (const systemPath of systemPaths) {
+        if (normalizedPath === systemPath || normalizedPath === path.normalize(systemPath)) {
+            return false;
+        }
+    }
+
+    // Safety check 3: Path must contain venv-like names
+    const venvNames = ['venv', '.venv', 'env', 'virtualenv'];
+    const pathLower = venvPath.toLowerCase();
+    const hasVenvName = venvNames.some(name => pathLower.includes(name));
+
+    if (!hasVenvName) {
+        return false;
+    }
+
+    // Safety check 4: Must be within a workspace folder
+    const workspaceFolders = vscode.workspace.workspaceFolders;
+    if (!workspaceFolders) {
+        return false;
+    }
+
+    const isInWorkspace = workspaceFolders.some(folder =>
+        venvPath.startsWith(folder.uri.fsPath)
+    );
+
+    return isInWorkspace;
+}
+
+function isValidVenv(venvPath: string): boolean {
+    // Check for venv marker files
+    const pyvenvCfg = path.join(venvPath, 'pyvenv.cfg');
+    const activateScript = path.join(venvPath, 'bin', 'activate');
+    const activateScriptWindows = path.join(venvPath, 'Scripts', 'activate');
+    const activateBat = path.join(venvPath, 'Scripts', 'activate.bat');
+
+    return fs.existsSync(pyvenvCfg) ||
+           fs.existsSync(activateScript) ||
+           fs.existsSync(activateScriptWindows) ||
+           fs.existsSync(activateBat);
 }

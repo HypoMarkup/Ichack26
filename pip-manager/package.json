@@ -63,6 +63,11 @@
         "command": "pipManager.refreshPackages",
         "title": "Pip: Refresh Package List",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "pipManager.deleteVenv",
+        "title": "Pip: Delete Virtual Environment",
+        "icon": "$(trash)"
       }
     ],
     "viewsContainers": {
@@ -112,6 +117,10 @@
         {
           "command": "pipManager.showDependencies",
           "when": "view == installedPackages && viewItem == package"
+        },
+        {
+          "command": "pipManager.deleteVenv",
+          "when": "view == pythonEnvironments && viewItem == environment"
         }
       ]
     },

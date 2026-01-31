@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { PythonExecutor, InstalledPackage } from '../services/PythonExecutor';
+import { PackageStateManager } from '../services/PackageStateManager';
 
 export class PackageTreeProvider implements vscode.TreeDataProvider<PackageItem | InfoItem | LoadingItem> {
     private _onDidChangeTreeData = new vscode.EventEmitter<PackageItem | InfoItem | LoadingItem | undefined | null>();
@@ -8,7 +9,10 @@ export class PackageTreeProvider implements vscode.TreeDataProvider<PackageItem 
     private packages: InstalledPackage[] = [];
     private isLoading: boolean = true;
 
-    constructor(private executor: PythonExecutor) {
+    constructor(
+        private executor: PythonExecutor,
+        private stateManager?: PackageStateManager
+    ) {
         this.refresh();
     }
 
@@ -59,8 +63,28 @@ export class PackageTreeProvider implements vscode.TreeDataProvider<PackageItem 
             const pythonPath = this.getPythonPath();
             const infoItem = new InfoItem(pythonPath);
 
-            // Return info item followed by packages
-            return [infoItem, ...this.packages.map(pkg => new PackageItem(pkg.name, pkg.version))];
+            // Sort packages: user-installed first, then alphabetically within each group
+            const sortedPackages = [...this.packages].sort((a, b) => {
+                const aIsUser = this.stateManager?.isUserInstalled(a.name) ?? false;
+                const bIsUser = this.stateManager?.isUserInstalled(b.name) ?? false;
+
+                // User-installed packages come first
+                if (aIsUser && !bIsUser) return -1;
+                if (!aIsUser && bIsUser) return 1;
+
+                // Within same group, sort alphabetically
+                return a.name.localeCompare(b.name);
+            });
+
+            // Return info item followed by sorted packages
+            return [
+                infoItem,
+                ...sortedPackages.map(pkg => new PackageItem(
+                    pkg.name,
+                    pkg.version,
+                    this.stateManager?.isUserInstalled(pkg.name) ?? false
+                ))
+            ];
         }
         return [];
     }
@@ -73,13 +97,21 @@ export class PackageTreeProvider implements vscode.TreeDataProvider<PackageItem 
 export class PackageItem extends vscode.TreeItem {
     constructor(
         public readonly packageName: string,
-        public readonly version: string
+        public readonly version: string,
+        public readonly isUserInstalled: boolean = false
     ) {
         super(packageName, vscode.TreeItemCollapsibleState.None);
         this.description = version;
         this.contextValue = 'package';
-        this.iconPath = new vscode.ThemeIcon('package');
-        this.tooltip = `${packageName} ${version}`;
+
+        // Use green icon for user-installed packages
+        if (isUserInstalled) {
+            this.iconPath = new vscode.ThemeIcon('package', new vscode.ThemeColor('charts.green'));
+        } else {
+            this.iconPath = new vscode.ThemeIcon('package');
+        }
+
+        this.tooltip = `${packageName} ${version}${isUserInstalled ? ' (user-installed)' : ' (dependency)'}`;
     }
 }
 
