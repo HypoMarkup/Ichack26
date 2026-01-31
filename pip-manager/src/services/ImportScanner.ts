@@ -75,11 +75,35 @@ export class ImportScanner {
         const importRegex = /^import\s+([\w.]+)/;
         const fromImportRegex = /^from\s+([\w.]+)\s+import/;
 
-        lines.forEach((line, index) => {
-            const trimmed = line.trim();
+        let inBlockComment = false;
 
-            // Skip comments
+        lines.forEach((line, index) => {
+            let trimmed = line.trim();
+
+            // Handle block comments (triple quotes)
+            if (trimmed.startsWith('"""') || trimmed.startsWith("'''")) {
+                inBlockComment = !inBlockComment;
+                return;
+            }
+
+            // Skip if we're inside a block comment
+            if (inBlockComment) {
+                return;
+            }
+
+            // Skip full-line comments
             if (trimmed.startsWith('#')) {
+                return;
+            }
+
+            // Strip inline comments (everything after #)
+            const commentIndex = trimmed.indexOf('#');
+            if (commentIndex !== -1) {
+                trimmed = trimmed.substring(0, commentIndex).trim();
+            }
+
+            // Skip if nothing left after removing comment
+            if (!trimmed) {
                 return;
             }
 

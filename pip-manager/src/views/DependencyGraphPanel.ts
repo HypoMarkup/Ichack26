@@ -64,13 +64,38 @@ export class DependencyGraphPanel {
         const depGraph = await this.analyzer.buildDependencyGraph();
         const userInstalled = this.stateManager.getUserInstalledPackages();
 
+        console.log('DependencyGraph Debug:', {
+            packagesCount: packages.length,
+            depGraphKeys: Object.keys(depGraph).length,
+            userInstalledCount: userInstalled.length
+        });
+
         // Build nodes and edges for visualization
         const nodes: any[] = [];
         const edges: any[] = [];
 
+        // Create edges first to determine which packages have dependents
+        const packagesWithDependents = new Set<string>();
+        for (const [pkg, deps] of Object.entries(depGraph)) {
+            for (const dep of deps) {
+                // Only create edge if the dependency exists in our package list
+                if (packages.find(p => p.name === dep)) {
+                    edges.push({
+                        from: pkg,
+                        to: dep,
+                        arrows: 'to',
+                        color: { color: '#666666', opacity: 0.6 },
+                        width: 2
+                    });
+                    packagesWithDependents.add(dep); // Mark this package as having something depend on it
+                }
+            }
+        }
+
         // Create nodes
         for (const pkg of packages) {
             const isUserInstalled = userInstalled.includes(pkg.name);
+
             nodes.push({
                 id: pkg.name,
                 label: `${pkg.name}\n${pkg.version}`,
@@ -84,22 +109,6 @@ export class DependencyGraphPanel {
                 borderWidth: 2,
                 borderWidthSelected: 4
             });
-        }
-
-        // Create edges
-        for (const [pkg, deps] of Object.entries(depGraph)) {
-            for (const dep of deps) {
-                // Only create edge if the dependency exists in our package list
-                if (packages.find(p => p.name === dep)) {
-                    edges.push({
-                        from: pkg,
-                        to: dep,
-                        arrows: 'to',
-                        color: { color: '#666666', opacity: 0.6 },
-                        width: 2
-                    });
-                }
-            }
         }
 
         const graphData = {
