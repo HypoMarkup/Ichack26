@@ -38,36 +38,23 @@ export async function autoInstallFromImportsCommand(
             return;
         }
 
-        // Show confirmation to install all missing packages
-        const confirm = await vscode.window.showInformationMessage(
-            `Found ${missing.length} missing package(s): ${missing.join(', ')}. Install all?`,
-            'Install All',
-            'Select Packages',
-            'Cancel'
-        );
+        // Show multi-select QuickPick with all items pre-selected
+        const quickPickItems = missing.map(pkg => ({
+            label: pkg,
+            picked: true  // Pre-select all packages
+        }));
 
-        if (confirm === 'Cancel' || !confirm) {
+        const selected = await vscode.window.showQuickPick(quickPickItems, {
+            canPickMany: true,
+            placeHolder: `Found ${missing.length} missing package(s). Uncheck any you don't want to install.`,
+            title: 'Install Missing Package Dependencies'
+        });
+
+        if (!selected || selected.length === 0) {
             return;
         }
 
-        let packagesToInstall: string[];
-
-        if (confirm === 'Select Packages') {
-            // Let user select which packages to install
-            const selected = await vscode.window.showQuickPick(missing, {
-                canPickMany: true,
-                placeHolder: `Select packages to install (${missing.length} missing)`,
-                title: 'Missing Package Dependencies'
-            });
-
-            if (!selected || selected.length === 0) {
-                return;
-            }
-            packagesToInstall = selected;
-        } else {
-            // Install all
-            packagesToInstall = missing;
-        }
+        const packagesToInstall = selected.map(item => item.label);
 
         // Install packages
         await vscode.window.withProgress({
