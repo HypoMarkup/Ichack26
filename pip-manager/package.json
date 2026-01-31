@@ -64,6 +64,11 @@
         "title": "Pip: Show Dependencies"
       },
       {
+        "command": "pipManager.showDependencyGraph",
+        "title": "Pip: Show Dependency Graph",
+        "icon": "$(graph)"
+      },
+      {
         "command": "pipManager.refreshPackages",
         "title": "Pip: Refresh Package List",
         "icon": "$(refresh)"
@@ -118,9 +123,14 @@
           "group": "navigation@4"
         },
         {
-          "command": "pipManager.refreshPackages",
+          "command": "pipManager.showDependencyGraph",
           "when": "view == installedPackages",
           "group": "navigation@5"
+        },
+        {
+          "command": "pipManager.refreshPackages",
+          "when": "view == installedPackages",
+          "group": "navigation@6"
         },
         {
           "command": "pipManager.createVenv",

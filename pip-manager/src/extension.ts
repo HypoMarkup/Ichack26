@@ -10,7 +10,7 @@ import { EnvironmentTreeProvider } from './providers/EnvironmentTreeProvider';
 import { installPackageCommand, installFromRequirementsCommand } from './commands/installCommands';
 import { uninstallPackageCommand } from './commands/uninstallCommands';
 import { autoInstallFromImportsCommand } from './commands/autoInstallCommand';
-import { showDependenciesCommand } from './commands/dependencyCommands';
+import { showDependenciesCommand, showDependencyGraphCommand } from './commands/dependencyCommands';
 import { generateRequirementsCommand } from './commands/requirementsCommands';
 import { createVenvCommand, switchEnvironmentCommand, deleteVenvCommand } from './commands/environmentCommands';
 import { searchPackageCommand } from './commands/searchCommands';
@@ -84,6 +84,9 @@ export function activate(context: vscode.ExtensionContext) {
         }),
         vscode.commands.registerCommand('pipManager.showDependencies', (item) => {
             showDependenciesCommand(analyzer, item, stateManager);
+        }),
+        vscode.commands.registerCommand('pipManager.showDependencyGraph', () => {
+            showDependencyGraphCommand(context.extensionUri, analyzer, stateManager, executor);
         }),
         vscode.commands.registerCommand('pipManager.generateRequirements', () => {
             generateRequirementsCommand(executor, analyzer, stateManager);

@@ -2,6 +2,8 @@ import * as vscode from 'vscode';
 import { DependencyAnalyzer } from '../services/DependencyAnalyzer';
 import { PackageItem } from '../providers/PackageTreeProvider';
 import { PackageStateManager } from '../services/PackageStateManager';
+import { PythonExecutor } from '../services/PythonExecutor';
+import { DependencyGraphPanel } from '../views/DependencyGraphPanel';
 
 export async function showDependenciesCommand(
     analyzer: DependencyAnalyzer,
@@ -142,4 +144,13 @@ function getWebviewContent(
     }
 </body>
 </html>`;
+}
+
+export async function showDependencyGraphCommand(
+    extensionUri: vscode.Uri,
+    analyzer: DependencyAnalyzer,
+    stateManager: PackageStateManager,
+    executor: PythonExecutor
+): Promise<void> {
+    await DependencyGraphPanel.createOrShow(extensionUri, analyzer, stateManager, executor);
 }
