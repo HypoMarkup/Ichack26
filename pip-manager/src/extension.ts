@@ -2,11 +2,14 @@ import * as vscode from 'vscode';
 import { PythonExecutor } from './services/PythonExecutor';
 import { EnvironmentDetector } from './services/EnvironmentDetector';
 import { ImportScanner } from './services/ImportScanner';
+import { DependencyAnalyzer } from './services/DependencyAnalyzer';
+import { PackageStateManager } from './services/PackageStateManager';
 import { PackageTreeProvider } from './providers/PackageTreeProvider';
 import { EnvironmentTreeProvider } from './providers/EnvironmentTreeProvider';
 import { installPackageCommand, installFromRequirementsCommand } from './commands/installCommands';
 import { uninstallPackageCommand } from './commands/uninstallCommands';
 import { autoInstallFromImportsCommand } from './commands/autoInstallCommand';
+import { showDependenciesCommand } from './commands/dependencyCommands';
 
 export function activate(context: vscode.ExtensionContext) {
     console.log('Pip Manager extension is now active!');
@@ -15,14 +18,36 @@ export function activate(context: vscode.ExtensionContext) {
     const executor = new PythonExecutor();
     const detector = new EnvironmentDetector();
     const scanner = new ImportScanner();
+    const stateManager = new PackageStateManager(context);
+    const analyzer = new DependencyAnalyzer(executor);
 
     // Initialize tree providers
     const packageTreeProvider = new PackageTreeProvider(executor);
     const envTreeProvider = new EnvironmentTreeProvider(detector);
 
-    // Register tree views
-    vscode.window.registerTreeDataProvider('installedPackages', packageTreeProvider);
-    vscode.window.registerTreeDataProvider('pythonEnvironments', envTreeProvider);
+    // Register tree views and listen for visibility changes
+    const packageTreeView = vscode.window.createTreeView('installedPackages', {
+        treeDataProvider: packageTreeProvider
+    });
+
+    const envTreeView = vscode.window.createTreeView('pythonEnvironments', {
+        treeDataProvider: envTreeProvider
+    });
+
+    // Refresh when views become visible
+    packageTreeView.onDidChangeVisibility(e => {
+        if (e.visible) {
+            packageTreeProvider.refresh();
+        }
+    });
+
+    envTreeView.onDidChangeVisibility(e => {
+        if (e.visible) {
+            envTreeProvider.refresh();
+        }
+    });
+
+    context.subscriptions.push(packageTreeView, envTreeView);
 
     // Register commands
     context.subscriptions.push(
@@ -41,16 +66,19 @@ export function activate(context: vscode.ExtensionContext) {
             vscode.window.showInformationMessage('Package list refreshed!');
         }),
         vscode.commands.registerCommand('pipManager.installPackage', () => {
-            installPackageCommand(executor, packageTreeProvider);
+            installPackageCommand(executor, packageTreeProvider, stateManager);
         }),
         vscode.commands.registerCommand('pipManager.installFromRequirements', () => {
-            installFromRequirementsCommand(executor, packageTreeProvider);
+            installFromRequirementsCommand(executor, packageTreeProvider, stateManager);
         }),
         vscode.commands.registerCommand('pipManager.uninstallPackage', (item) => {
-            uninstallPackageCommand(executor, item, packageTreeProvider);
+            uninstallPackageCommand(executor, item, packageTreeProvider, analyzer, stateManager);
         }),
         vscode.commands.registerCommand('pipManager.autoInstallFromImports', () => {
-            autoInstallFromImportsCommand(executor, scanner, packageTreeProvider);
+            autoInstallFromImportsCommand(executor, scanner, packageTreeProvider, stateManager);
+        }),
+        vscode.commands.registerCommand('pipManager.showDependencies', (item) => {
+            showDependenciesCommand(analyzer, item, stateManager);
         })
     );
 

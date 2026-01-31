@@ -3,10 +3,12 @@ import * as path from 'path';
 import * as fs from 'fs';
 import { PythonExecutor } from '../services/PythonExecutor';
 import { PackageTreeProvider } from '../providers/PackageTreeProvider';
+import { PackageStateManager } from '../services/PackageStateManager';
 
 export async function installPackageCommand(
     executor: PythonExecutor,
-    treeProvider: PackageTreeProvider
+    treeProvider: PackageTreeProvider,
+    stateManager: PackageStateManager
 ): Promise<void> {
     const packageName = await vscode.window.showInputBox({
         prompt: 'Enter package name to install',
@@ -31,7 +33,10 @@ export async function installPackageCommand(
             await executor.installPackage(packageName, version || undefined);
         });
 
-        vscode.window.showInformationMessage(` Successfully installed ${packageName}`);
+        // Mark as user-installed
+        stateManager.markAsUserInstalled(packageName);
+
+        vscode.window.showInformationMessage(`Successfully installed ${packageName}`);
         treeProvider.refresh();
     } catch (error) {
         vscode.window.showErrorMessage(`Failed to install ${packageName}: ${error}`);
@@ -41,7 +46,8 @@ export async function installPackageCommand(
 
 export async function installFromRequirementsCommand(
     executor: PythonExecutor,
-    treeProvider: PackageTreeProvider
+    treeProvider: PackageTreeProvider,
+    stateManager: PackageStateManager
 ): Promise<void> {
     const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
     if (!workspaceFolder) {
@@ -72,7 +78,21 @@ export async function installFromRequirementsCommand(
             await execAsync(cmd);
         });
 
-        vscode.window.showInformationMessage(' Successfully installed packages from requirements.txt');
+        // Mark all packages from requirements.txt as user-installed
+        const content = fs.readFileSync(requirementsPath, 'utf-8');
+        const lines = content.split('\n');
+        for (const line of lines) {
+            const trimmed = line.trim();
+            if (trimmed && !trimmed.startsWith('#')) {
+                // Extract package name (remove version specifiers)
+                const packageName = trimmed.split(/[=<>!]/)[0].trim();
+                if (packageName) {
+                    stateManager.markAsUserInstalled(packageName);
+                }
+            }
+        }
+
+        vscode.window.showInformationMessage('Successfully installed packages from requirements.txt');
         treeProvider.refresh();
     } catch (error) {
         vscode.window.showErrorMessage(`Failed to install from requirements.txt: ${error}`);
