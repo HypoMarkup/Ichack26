@@ -1,0 +1,1 @@
+- can make multiple venv but currently program only hard detects venv and .venv always prioritising .venv

@@ -11,6 +11,7 @@ import { uninstallPackageCommand } from './commands/uninstallCommands';
 import { autoInstallFromImportsCommand } from './commands/autoInstallCommand';
 import { showDependenciesCommand } from './commands/dependencyCommands';
 import { generateRequirementsCommand } from './commands/requirementsCommands';
+import { createVenvCommand, switchEnvironmentCommand } from './commands/environmentCommands';
 
 export function activate(context: vscode.ExtensionContext) {
     console.log('Pip Manager extension is now active!');
@@ -44,7 +45,7 @@ export function activate(context: vscode.ExtensionContext) {
 
     envTreeView.onDidChangeVisibility(e => {
         if (e.visible) {
-            envTreeProvider.refresh();
+            envTreeProvider.refresh(); // Fire and forget - async refresh
         }
     });
 
@@ -52,7 +53,7 @@ export function activate(context: vscode.ExtensionContext) {
 
     // Register commands
     context.subscriptions.push(
-        vscode.commands.registerCommand('pipManager.refreshPackages', () => {
+        vscode.commands.registerCommand('pipManager.refreshPackages', async () => {
             const oldPath = (executor as any).pythonPath;
             executor.refreshPythonPath();
             const newPath = (executor as any).pythonPath;
@@ -63,7 +64,7 @@ export function activate(context: vscode.ExtensionContext) {
             }
 
             packageTreeProvider.refresh();
-            envTreeProvider.refresh();
+            await envTreeProvider.refresh();
             vscode.window.showInformationMessage('Package list refreshed!');
         }),
         vscode.commands.registerCommand('pipManager.installPackage', () => {
@@ -83,6 +84,12 @@ export function activate(context: vscode.ExtensionContext) {
         }),
         vscode.commands.registerCommand('pipManager.generateRequirements', () => {
             generateRequirementsCommand(executor, analyzer, stateManager);
+        }),
+        vscode.commands.registerCommand('pipManager.createVenv', () => {
+            createVenvCommand(executor, detector, envTreeProvider, packageTreeProvider);
+        }),
+        vscode.commands.registerCommand('pipManager.switchEnvironment', () => {
+            switchEnvironmentCommand(executor, detector, packageTreeProvider);
         })
     );
 

@@ -22,7 +22,8 @@
     "commands": [
       {
         "command": "pipManager.createVenv",
-        "title": "Pip: Create Virtual Environment"
+        "title": "Pip: Create Virtual Environment",
+        "icon": "$(add)"
       },
       {
         "command": "pipManager.installPackage",
@@ -50,7 +51,8 @@
       },
       {
         "command": "pipManager.switchEnvironment",
-        "title": "Pip: Switch Python Environment"
+        "title": "Pip: Switch Python Environment",
+        "icon": "$(arrow-swap)"
       },
       {
         "command": "pipManager.showDependencies",
@@ -88,6 +90,16 @@
         {
           "command": "pipManager.refreshPackages",
           "when": "view == installedPackages",
+          "group": "navigation"
+        },
+        {
+          "command": "pipManager.createVenv",
+          "when": "view == pythonEnvironments",
+          "group": "navigation"
+        },
+        {
+          "command": "pipManager.switchEnvironment",
+          "when": "view == pythonEnvironments",
           "group": "navigation"
         }
       ],

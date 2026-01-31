@@ -11,8 +11,8 @@ export class EnvironmentTreeProvider implements vscode.TreeDataProvider<Environm
         this.refresh();
     }
 
-    refresh(): void {
-        this.loadEnvironments();
+    async refresh(): Promise<void> {
+        await this.loadEnvironments();
         this._onDidChangeTreeData.fire(undefined);
     }
 
