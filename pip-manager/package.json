@@ -1,0 +1,135 @@
+{
+  "name": "pip-manager",
+  "displayName": "Python Pip Manager",
+  "description": "Intelligent pip package management for VS Code",
+  "version": "0.1.0",
+  "publisher": "ichack2026",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:pipManager.createVenv",
+    "workspaceContains:**/*.py",
+    "workspaceContains:requirements.txt"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "pipManager.createVenv",
+        "title": "Pip: Create Virtual Environment"
+      },
+      {
+        "command": "pipManager.installPackage",
+        "title": "Pip: Install Package"
+      },
+      {
+        "command": "pipManager.uninstallPackage",
+        "title": "Pip: Uninstall Package"
+      },
+      {
+        "command": "pipManager.searchPackage",
+        "title": "Pip: Search PyPI"
+      },
+      {
+        "command": "pipManager.autoInstallFromImports",
+        "title": "Pip: Install Missing Imports"
+      },
+      {
+        "command": "pipManager.installFromRequirements",
+        "title": "Pip: Install from requirements.txt"
+      },
+      {
+        "command": "pipManager.generateRequirements",
+        "title": "Pip: Generate requirements.txt"
+      },
+      {
+        "command": "pipManager.switchEnvironment",
+        "title": "Pip: Switch Python Environment"
+      },
+      {
+        "command": "pipManager.showDependencies",
+        "title": "Pip: Show Dependencies"
+      },
+      {
+        "command": "pipManager.refreshPackages",
+        "title": "Pip: Refresh Package List",
+        "icon": "$(refresh)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "pip-manager",
+          "title": "Pip Manager",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "pip-manager": [
+        {
+          "id": "installedPackages",
+          "name": "Installed Packages"
+        },
+        {
+          "id": "pythonEnvironments",
+          "name": "Python Environments"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "pipManager.refreshPackages",
+          "when": "view == installedPackages",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "pipManager.uninstallPackage",
+          "when": "view == installedPackages && viewItem == package"
+        },
+        {
+          "command": "pipManager.showDependencies",
+          "when": "view == installedPackages && viewItem == package"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Pip Manager",
+      "properties": {
+        "pipManager.pythonPath": {
+          "type": "string",
+          "default": "python3",
+          "description": "Path to Python executable"
+        },
+        "pipManager.autoDetectVenv": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically detect virtual environments"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^16.0.0",
+    "@types/vscode": "^1.70.0",
+    "@typescript-eslint/eslint-plugin": "^5.0.0",
+    "@typescript-eslint/parser": "^5.0.0",
+    "eslint": "^8.0.0",
+    "typescript": "^4.7.0"
+  },
+  "dependencies": {}
+}
