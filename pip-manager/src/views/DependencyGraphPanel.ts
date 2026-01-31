@@ -256,25 +256,21 @@ export class DependencyGraphPanel {
                 width: 2
             },
             layout: {
-                hierarchical: {
-                    enabled: true,
-                    direction: 'UD',
-                    sortMethod: 'directed',
-                    nodeSpacing: 150,
-                    levelSeparation: 200,
-                    blockShifting: true,
-                    edgeMinimization: true,
-                    parentCentralization: true
-                }
+                randomSeed: 42
             },
             physics: {
                 enabled: true,
-                hierarchicalRepulsion: {
-                    nodeDistance: 120,
-                    centralGravity: 0.0,
-                    springLength: 100,
-                    springConstant: 0.01,
-                    damping: 0.09
+                barnesHut: {
+                    gravitationalConstant: -8000,
+                    centralGravity: 0.3,
+                    springLength: 95,
+                    springConstant: 0.04,
+                    damping: 0.09,
+                    avoidOverlap: 0.5
+                },
+                minVelocity: 0.75,
+                stabilization: {
+                    iterations: 150
                 }
             },
             interaction: {
