@@ -16,7 +16,7 @@ export class PythonExecutor {
     private outputChannel: vscode.OutputChannel;
 
     constructor() {
-        this.outputChannel = vscode.window.createOutputChannel('Pip Manager');
+        this.outputChannel = vscode.window.createOutputChannel('PipPal');
         this.pythonPath = this.detectPythonPath();
         this.outputChannel.appendLine(`Using Python: ${this.pythonPath}`);
     }
@@ -64,7 +64,7 @@ export class PythonExecutor {
         }
 
         // Fall back to config or system Python
-        const config = vscode.workspace.getConfiguration('pipManager');
+        const config = vscode.workspace.getConfiguration('pippal');
         return config.get('pythonPath', 'python3');
     }
 

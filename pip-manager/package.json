@@ -1,6 +1,6 @@
 {
-  "name": "pip-manager",
-  "displayName": "Python Pip Manager",
+  "name": "pippal",
+  "displayName": "PipPal",
   "description": "Intelligent pip package management for VS Code",
   "version": "0.1.0",
   "publisher": "ichack2026",
@@ -11,8 +11,8 @@
     "Other"
   ],
   "activationEvents": [
-    "onCommand:pipManager.createVenv",
-    "onCommand:pipManager.searchPackage",
+    "onCommand:pippal.createVenv",
+    "onCommand:pippal.searchPackage",
     "onView:installedPackages",
     "onView:pythonEnvironments",
     "workspaceContains:**/*.py",
@@ -22,74 +22,74 @@
   "contributes": {
     "commands": [
       {
-        "command": "pipManager.createVenv",
-        "title": "Pip: Create Virtual Environment",
+        "command": "pippal.createVenv",
+        "title": "PipPal: Create Virtual Environment",
         "icon": "$(add)"
       },
       {
-        "command": "pipManager.installPackage",
-        "title": "Pip: Install Package"
+        "command": "pippal.installPackage",
+        "title": "PipPal: Install Package"
       },
       {
-        "command": "pipManager.uninstallPackage",
-        "title": "Pip: Uninstall Package"
+        "command": "pippal.uninstallPackage",
+        "title": "PipPal: Uninstall Package"
       },
       {
-        "command": "pipManager.searchPackage",
-        "title": "Pip: Search PyPI",
+        "command": "pippal.searchPackage",
+        "title": "PipPal: Search PyPI",
         "icon": "$(search)"
       },
       {
-        "command": "pipManager.autoInstallFromImports",
-        "title": "Pip: Install Missing Imports",
+        "command": "pippal.autoInstallFromImports",
+        "title": "PipPal: Install Missing Imports",
         "icon": "$(desktop-download)"
       },
       {
-        "command": "pipManager.installFromRequirements",
-        "title": "Pip: Install from requirements.txt",
+        "command": "pippal.installFromRequirements",
+        "title": "PipPal: Install from requirements.txt",
         "icon": "$(file-text)"
       },
       {
-        "command": "pipManager.generateRequirements",
-        "title": "Pip: Generate requirements.txt",
+        "command": "pippal.generateRequirements",
+        "title": "PipPal: Generate requirements.txt",
         "icon": "$(save)"
       },
       {
-        "command": "pipManager.switchEnvironment",
-        "title": "Pip: Switch Python Environment",
+        "command": "pippal.switchEnvironment",
+        "title": "PipPal: Switch Python Environment",
         "icon": "$(arrow-swap)"
       },
       {
-        "command": "pipManager.showDependencies",
-        "title": "Pip: Show Dependencies"
+        "command": "pippal.showDependencies",
+        "title": "PipPal: Show Dependencies"
       },
       {
-        "command": "pipManager.showDependencyGraph",
-        "title": "Pip: Show Dependency Graph",
+        "command": "pippal.showDependencyGraph",
+        "title": "PipPal: Show Dependency Graph",
         "icon": "$(graph)"
       },
       {
-        "command": "pipManager.refreshPackages",
-        "title": "Pip: Refresh Package List",
+        "command": "pippal.refreshPackages",
+        "title": "PipPal: Refresh Package List",
         "icon": "$(refresh)"
       },
       {
-        "command": "pipManager.deleteVenv",
-        "title": "Pip: Delete Virtual Environment",
+        "command": "pippal.deleteVenv",
+        "title": "PipPal: Delete Virtual Environment",
         "icon": "$(trash)"
       }
     ],
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "pip-manager",
-          "title": "Pip Manager",
+          "id": "pippal",
+          "title": "PipPal",
           "icon": "$(package)"
         }
       ]
     },
     "views": {
-      "pip-manager": [
+      "pippal": [
         {
           "id": "installedPackages",
           "name": "Installed Packages"
@@ -103,70 +103,70 @@
     "menus": {
       "view/title": [
         {
-          "command": "pipManager.autoInstallFromImports",
+          "command": "pippal.autoInstallFromImports",
           "when": "view == installedPackages",
           "group": "navigation@1"
         },
         {
-          "command": "pipManager.installFromRequirements",
+          "command": "pippal.installFromRequirements",
           "when": "view == installedPackages",
           "group": "navigation@2"
         },
         {
-          "command": "pipManager.searchPackage",
+          "command": "pippal.searchPackage",
           "when": "view == installedPackages",
           "group": "navigation@3"
         },
         {
-          "command": "pipManager.generateRequirements",
+          "command": "pippal.generateRequirements",
           "when": "view == installedPackages",
           "group": "navigation@4"
         },
         {
-          "command": "pipManager.showDependencyGraph",
+          "command": "pippal.showDependencyGraph",
           "when": "view == installedPackages",
           "group": "navigation@5"
         },
         {
-          "command": "pipManager.refreshPackages",
+          "command": "pippal.refreshPackages",
           "when": "view == installedPackages",
           "group": "navigation@6"
         },
         {
-          "command": "pipManager.createVenv",
+          "command": "pippal.createVenv",
           "when": "view == pythonEnvironments",
           "group": "navigation"
         },
         {
-          "command": "pipManager.switchEnvironment",
+          "command": "pippal.switchEnvironment",
           "when": "view == pythonEnvironments",
           "group": "navigation"
         }
       ],
       "view/item/context": [
         {
-          "command": "pipManager.uninstallPackage",
+          "command": "pippal.uninstallPackage",
           "when": "view == installedPackages && viewItem == package"
         },
         {
-          "command": "pipManager.showDependencies",
+          "command": "pippal.showDependencies",
           "when": "view == installedPackages && viewItem == package"
         },
         {
-          "command": "pipManager.deleteVenv",
+          "command": "pippal.deleteVenv",
           "when": "view == pythonEnvironments && viewItem == environment"
         }
       ]
     },
     "configuration": {
-      "title": "Pip Manager",
+      "title": "PipPal",
       "properties": {
-        "pipManager.pythonPath": {
+        "pippal.pythonPath": {
           "type": "string",
           "default": "python3",
           "description": "Path to Python executable"
         },
-        "pipManager.autoDetectVenv": {
+        "pippal.autoDetectVenv": {
           "type": "boolean",
           "default": true,
           "description": "Automatically detect virtual environments"

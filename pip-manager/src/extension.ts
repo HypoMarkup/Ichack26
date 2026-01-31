@@ -16,7 +16,7 @@ import { createVenvCommand, switchEnvironmentCommand, deleteVenvCommand } from '
 import { searchPackageCommand } from './commands/searchCommands';
 
 export function activate(context: vscode.ExtensionContext) {
-    console.log('Pip Manager extension is now active!');
+    console.log('PipPal extension is now active!');
 
     // Initialize services
     const executor = new PythonExecutor();
@@ -56,7 +56,7 @@ export function activate(context: vscode.ExtensionContext) {
 
     // Register commands
     context.subscriptions.push(
-        vscode.commands.registerCommand('pipManager.refreshPackages', async () => {
+        vscode.commands.registerCommand('pippal.refreshPackages', async () => {
             const oldPath = (executor as any).pythonPath;
             executor.refreshPythonPath();
             const newPath = (executor as any).pythonPath;
@@ -70,37 +70,37 @@ export function activate(context: vscode.ExtensionContext) {
             await envTreeProvider.refresh();
             vscode.window.showInformationMessage('Package list refreshed!');
         }),
-        vscode.commands.registerCommand('pipManager.installPackage', () => {
+        vscode.commands.registerCommand('pippal.installPackage', () => {
             installPackageCommand(executor, packageTreeProvider, stateManager);
         }),
-        vscode.commands.registerCommand('pipManager.installFromRequirements', () => {
+        vscode.commands.registerCommand('pippal.installFromRequirements', () => {
             installFromRequirementsCommand(executor, packageTreeProvider, stateManager);
         }),
-        vscode.commands.registerCommand('pipManager.uninstallPackage', (item) => {
+        vscode.commands.registerCommand('pippal.uninstallPackage', (item) => {
             uninstallPackageCommand(executor, item, packageTreeProvider, analyzer, stateManager);
         }),
-        vscode.commands.registerCommand('pipManager.autoInstallFromImports', () => {
+        vscode.commands.registerCommand('pippal.autoInstallFromImports', () => {
             autoInstallFromImportsCommand(executor, scanner, packageTreeProvider, stateManager);
         }),
-        vscode.commands.registerCommand('pipManager.showDependencies', (item) => {
+        vscode.commands.registerCommand('pippal.showDependencies', (item) => {
             showDependenciesCommand(analyzer, item, stateManager);
         }),
-        vscode.commands.registerCommand('pipManager.showDependencyGraph', () => {
+        vscode.commands.registerCommand('pippal.showDependencyGraph', () => {
             showDependencyGraphCommand(context.extensionUri, analyzer, stateManager, executor);
         }),
-        vscode.commands.registerCommand('pipManager.generateRequirements', () => {
+        vscode.commands.registerCommand('pippal.generateRequirements', () => {
             generateRequirementsCommand(executor, analyzer, stateManager);
         }),
-        vscode.commands.registerCommand('pipManager.createVenv', () => {
+        vscode.commands.registerCommand('pippal.createVenv', () => {
             createVenvCommand(executor, detector, envTreeProvider, packageTreeProvider);
         }),
-        vscode.commands.registerCommand('pipManager.switchEnvironment', () => {
+        vscode.commands.registerCommand('pippal.switchEnvironment', () => {
             switchEnvironmentCommand(executor, detector, packageTreeProvider);
         }),
-        vscode.commands.registerCommand('pipManager.searchPackage', () => {
+        vscode.commands.registerCommand('pippal.searchPackage', () => {
             searchPackageCommand(pypiClient, executor, packageTreeProvider, stateManager);
         }),
-        vscode.commands.registerCommand('pipManager.deleteVenv', (item) => {
+        vscode.commands.registerCommand('pippal.deleteVenv', (item) => {
             deleteVenvCommand(item, envTreeProvider, packageTreeProvider);
         })
     );
@@ -110,13 +110,13 @@ export function activate(context: vscode.ExtensionContext) {
         vscode.StatusBarAlignment.Right,
         100
     );
-    statusBarItem.text = '$(package) Pip Manager';
-    statusBarItem.command = 'pipManager.refreshPackages';
+    statusBarItem.text = '$(package) PipPal';
+    statusBarItem.command = 'pippal.refreshPackages';
     statusBarItem.tooltip = 'Click to refresh package list';
     statusBarItem.show();
     context.subscriptions.push(statusBarItem);
 }
 
 export function deactivate() {
-    console.log('Pip Manager extension is now deactivated');
+    console.log('PipPal extension is now deactivated');
 }
