@@ -196,7 +196,6 @@ export class DependencyGraphPanel {
     </div>
 
     <div class="controls">
-        <button onclick="resetView()">Reset View</button>
         <button onclick="fitView()">Fit All</button>
         <button onclick="togglePhysics()">Toggle Physics</button>
     </div>
@@ -260,7 +259,7 @@ export class DependencyGraphPanel {
                 }
             },
             physics: {
-                enabled: false,
+                enabled: true,
                 hierarchicalRepulsion: {
                     nodeDistance: 120,
                     centralGravity: 0.0,
@@ -290,16 +289,6 @@ export class DependencyGraphPanel {
             });
         }, 100);
 
-        function resetView() {
-            network.moveTo({
-                scale: 1.0,
-                animation: {
-                    duration: 500,
-                    easingFunction: 'easeInOutQuad'
-                }
-            });
-        }
-
         function fitView() {
             network.fit({
                 animation: {
@@ -309,7 +298,7 @@ export class DependencyGraphPanel {
             });
         }
 
-        let physicsEnabled = false;
+        let physicsEnabled = true;
         function togglePhysics() {
             physicsEnabled = !physicsEnabled;
             network.setOptions({
