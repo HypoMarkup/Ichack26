@@ -79,7 +79,7 @@
         {
           "id": "pip-manager",
           "title": "Pip Manager",
-          "icon": "resources/icon.svg"
+          "icon": "$(package)"
         }
       ]
     },
