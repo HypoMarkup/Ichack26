@@ -3,7 +3,13 @@
   "displayName": "PipPal",
   "description": "Intelligent pip package management for VS Code",
   "version": "0.1.0",
-  "publisher": "ichack2026",
+  "publisher": "HypoMarkup",
+  "icon": "$(box)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HypoMarkup/Ichack26"
+  },
+  "license": "MIT",
   "engines": {
     "vscode": "^1.70.0"
   },
