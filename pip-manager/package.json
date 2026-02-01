@@ -4,7 +4,7 @@
   "description": "Intelligent pip package management for VS Code",
   "version": "0.1.0",
   "publisher": "HypoMarkup",
-  "icon": "$(box)",
+  "icon": "resources/package3.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/HypoMarkup/PipPal"
