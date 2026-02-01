@@ -12,7 +12,7 @@ import { uninstallPackageCommand } from './commands/uninstallCommands';
 import { autoInstallFromImportsCommand } from './commands/autoInstallCommand';
 import { showDependenciesCommand, showDependencyGraphCommand } from './commands/dependencyCommands';
 import { generateRequirementsCommand } from './commands/requirementsCommands';
-import { createVenvCommand, switchEnvironmentCommand, deleteVenvCommand } from './commands/environmentCommands';
+import { createVenvCommand, switchEnvironmentCommand, deleteVenvCommand, activateEnvironmentCommand } from './commands/environmentCommands';
 import { searchPackageCommand } from './commands/searchCommands';
 
 export function activate(context: vscode.ExtensionContext) {
@@ -102,6 +102,9 @@ export function activate(context: vscode.ExtensionContext) {
         }),
         vscode.commands.registerCommand('pippal.deleteVenv', (item) => {
             deleteVenvCommand(item, envTreeProvider, packageTreeProvider);
+        }),
+        vscode.commands.registerCommand('pippal.selectEnvironment', (item) => {
+            activateEnvironmentCommand(item, executor, packageTreeProvider, envTreeProvider);
         })
     );
 

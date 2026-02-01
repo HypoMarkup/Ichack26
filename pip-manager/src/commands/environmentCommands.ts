@@ -50,7 +50,7 @@ export async function createVenvCommand(
         );
 
         if (activate === 'Yes') {
-            await activateEnvironment(venvPath, executor, packageTreeProvider);
+            await activateEnvironment(venvPath, executor, packageTreeProvider, envTreeProvider);
         }
     } catch (error) {
         vscode.window.showErrorMessage(`Failed to create virtual environment: ${error}`);
@@ -100,16 +100,27 @@ export async function switchEnvironmentCommand(
     }
 }
 
+export async function activateEnvironmentCommand(
+    item: EnvironmentItem,
+    executor: PythonExecutor,
+    packageTreeProvider: PackageTreeProvider,
+    envTreeProvider: EnvironmentTreeProvider
+): Promise<void> {
+    await activateEnvironment(item.environment.path, executor, packageTreeProvider, envTreeProvider);
+}
+
 async function activateEnvironment(
     pythonPath: string,
     executor: PythonExecutor,
-    packageTreeProvider: PackageTreeProvider
+    packageTreeProvider: PackageTreeProvider,
+    envTreeProvider?: EnvironmentTreeProvider
 ): Promise<void> {
     // Determine the actual python executable path
     let executablePath = pythonPath;
 
-    // If it's a venv directory, append the python executable
-    if (!pythonPath.includes('python')) {
+    // If it's a global Python command (python3, python), use it as-is
+    // Otherwise, if it's a venv directory, append the python executable
+    if (pythonPath !== 'python' && pythonPath !== 'python3' && !pythonPath.includes('python')) {
         if (process.platform === 'win32') {
             executablePath = path.join(pythonPath, 'Scripts', 'python.exe');
         } else {
@@ -130,6 +141,11 @@ async function activateEnvironment(
     // Clear package cache and refresh
     packageTreeProvider.clearCache();
     packageTreeProvider.refresh();
+
+    // Refresh environment tree to update active state
+    if (envTreeProvider) {
+        await envTreeProvider.refresh();
+    }
 
     vscode.window.showInformationMessage(`Switched to: ${pythonPath}`);
 

@@ -1,0 +1,15 @@
+.vscode/**
+node_modules/**
+src/**
+.gitignore
+esbuild.js
+tsconfig.json
+**/*.ts
+**/*.map
+*.vsix
+testing-folder-not-code/**
+CHANGELOG.md
+MARKETPLACE_GUIDE.md
+.venv/**
+venv/**
+env/**

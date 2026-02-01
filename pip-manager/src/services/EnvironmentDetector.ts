@@ -19,27 +19,32 @@ export class EnvironmentDetector {
 
     async detectEnvironments(): Promise<PythonEnvironment[]> {
         const environments: PythonEnvironment[] = [];
+        
+        // Get the currently configured Python path to determine which env is active
+        const configuredPath = this.getConfiguredPythonPath();
 
         // Detect system Python
         try {
             const { stdout } = await execAsync('python3 --version');
+            const isActive = this.isPathActive('python3', configuredPath);
             environments.push({
                 name: 'System Python3',
                 path: 'python3',
                 version: stdout.trim(),
                 type: 'system',
-                isActive: false
+                isActive
             });
         } catch {}
 
         try {
             const { stdout } = await execAsync('python --version');
+            const isActive = this.isPathActive('python', configuredPath);
             environments.push({
                 name: 'System Python',
                 path: 'python',
                 version: stdout.trim(),
                 type: 'system',
-                isActive: false
+                isActive
             });
         } catch {}
 
@@ -51,12 +56,13 @@ export class EnvironmentDetector {
                     const venvPath = path.join(folder.uri.fsPath, candidate);
                     if (this.isValidVenv(venvPath)) {
                         const version = await this.getVenvVersion(venvPath);
+                        const isActive = this.isPathActive(venvPath, configuredPath);
                         environments.push({
                             name: candidate,
                             path: venvPath,
                             version,
                             type: 'venv',
-                            isActive: true
+                            isActive
                         });
                     }
                 }
@@ -64,6 +70,31 @@ export class EnvironmentDetector {
         }
 
         return environments;
+    }
+
+    private getConfiguredPythonPath(): string {
+        // Check VS Code Python extension config first
+        const pythonConfig = vscode.workspace.getConfiguration('python');
+        const interpreterPath = pythonConfig.get<string>('defaultInterpreterPath');
+        if (interpreterPath) {
+            return interpreterPath;
+        }
+
+        // Fall back to pippal config
+        const pippalConfig = vscode.workspace.getConfiguration('pippal');
+        return pippalConfig.get<string>('pythonPath', 'python3');
+    }
+
+    private isPathActive(envPath: string, configuredPath: string): boolean {
+        // Normalize paths for comparison
+        const normalizedEnvPath = path.normalize(envPath).toLowerCase();
+        const normalizedConfigPath = path.normalize(configuredPath).toLowerCase();
+        
+        // Check if configured path contains this environment path (for venvs)
+        // or if they match exactly (for system python)
+        return normalizedConfigPath.includes(normalizedEnvPath) ||
+               normalizedEnvPath.includes(normalizedConfigPath) ||
+               normalizedConfigPath === normalizedEnvPath;
     }
 
     private isValidVenv(venvPath: string): boolean {

@@ -83,6 +83,10 @@
         "command": "pippal.deleteVenv",
         "title": "PipPal: Delete Virtual Environment",
         "icon": "$(trash)"
+      },
+      {
+        "command": "pippal.selectEnvironment",
+        "title": "PipPal: Select Environment"
       }
     ],
     "viewsContainers": {
@@ -181,9 +185,13 @@
     }
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
-    "compile": "tsc -p ./",
-    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && node esbuild.js",
+    "check-types": "tsc --noEmit",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --preserveWatchOutput",
+    "package": "npm run check-types && node esbuild.js --production",
     "pretest": "npm run compile",
     "lint": "eslint src --ext ts"
   },
@@ -192,8 +200,9 @@
     "@types/vscode": "^1.70.0",
     "@typescript-eslint/eslint-plugin": "^5.0.0",
     "@typescript-eslint/parser": "^5.0.0",
+    "esbuild": "^0.27.2",
     "eslint": "^8.0.0",
+    "npm-run-all": "^4.1.5",
     "typescript": "^4.7.0"
-  },
-  "dependencies": {}
+  }
 }

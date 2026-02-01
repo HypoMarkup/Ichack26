@@ -50,13 +50,22 @@ export class EnvironmentItem extends vscode.TreeItem {
         this.description = environment.version;
         this.contextValue = 'environment';
 
-        // Different icons for different types
-        if (environment.type === 'venv') {
-            this.iconPath = new vscode.ThemeIcon('folder');
+        // Different icons for different types and active state
+        if (environment.isActive) {
+            this.iconPath = new vscode.ThemeIcon('check', new vscode.ThemeColor('charts.green'));
+            this.description = `${environment.version} (active)`;
         } else {
-            this.iconPath = new vscode.ThemeIcon('symbol-namespace');
+            // Use circle-outline for non-active environments to maintain alignment
+            this.iconPath = new vscode.ThemeIcon('circle-outline');
         }
 
-        this.tooltip = `${environment.path}\n${environment.version}`;
+        this.tooltip = `${environment.path}\n${environment.version}\nClick to activate`;
+
+        // Make clicking on the item switch to this environment
+        this.command = {
+            command: 'pippal.selectEnvironment',
+            title: 'Select Environment',
+            arguments: [this]
+        };
     }
 }
