@@ -261,8 +261,8 @@ export class DependencyGraphPanel {
             physics: {
                 enabled: true,
                 barnesHut: {
-                    gravitationalConstant: -8000,
-                    centralGravity: 0.3,
+                    gravitationalConstant: -2000,
+                    centralGravity: 0.8,
                     springLength: 95,
                     springConstant: 0.04,
                     damping: 0.09,
