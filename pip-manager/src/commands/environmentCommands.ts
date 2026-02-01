@@ -118,8 +118,9 @@ async function activateEnvironment(
     // Determine the actual python executable path
     let executablePath = pythonPath;
 
-    // If it's a venv directory, append the python executable
-    if (!pythonPath.includes('python')) {
+    // If it's a global Python command (python3, python), use it as-is
+    // Otherwise, if it's a venv directory, append the python executable
+    if (pythonPath !== 'python' && pythonPath !== 'python3' && !pythonPath.includes('python')) {
         if (process.platform === 'win32') {
             executablePath = path.join(pythonPath, 'Scripts', 'python.exe');
         } else {
