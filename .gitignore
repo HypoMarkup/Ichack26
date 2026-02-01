@@ -7,3 +7,4 @@ dist/
 .idea/
 *.log
 misc/
+**.vsix
