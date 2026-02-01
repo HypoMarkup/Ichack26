@@ -83,6 +83,10 @@
         "command": "pippal.deleteVenv",
         "title": "PipPal: Delete Virtual Environment",
         "icon": "$(trash)"
+      },
+      {
+        "command": "pippal.selectEnvironment",
+        "title": "PipPal: Select Environment"
       }
     ],
     "viewsContainers": {

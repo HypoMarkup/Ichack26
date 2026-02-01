@@ -41,7 +41,14 @@ export class PythonExecutor {
     }
 
     private detectPythonPath(): string {
-        // Check for workspace venv first
+        // First check if user has explicitly selected an interpreter via VS Code Python extension
+        const pythonConfig = vscode.workspace.getConfiguration('python');
+        const defaultInterpreterPath = pythonConfig.get<string>('defaultInterpreterPath');
+        if (defaultInterpreterPath && defaultInterpreterPath !== 'python' && fs.existsSync(defaultInterpreterPath)) {
+            return defaultInterpreterPath;
+        }
+
+        // Check for workspace venv 
         const workspaceFolder = vscode.workspace.workspaceFolders?.[0];
         if (workspaceFolder) {
             const venvCandidates = ['.venv', 'venv', 'env', 'virtualenv'];

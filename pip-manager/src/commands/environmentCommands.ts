@@ -50,7 +50,7 @@ export async function createVenvCommand(
         );
 
         if (activate === 'Yes') {
-            await activateEnvironment(venvPath, executor, packageTreeProvider);
+            await activateEnvironment(venvPath, executor, packageTreeProvider, envTreeProvider);
         }
     } catch (error) {
         vscode.window.showErrorMessage(`Failed to create virtual environment: ${error}`);
@@ -100,10 +100,20 @@ export async function switchEnvironmentCommand(
     }
 }
 
+export async function activateEnvironmentCommand(
+    item: EnvironmentItem,
+    executor: PythonExecutor,
+    packageTreeProvider: PackageTreeProvider,
+    envTreeProvider: EnvironmentTreeProvider
+): Promise<void> {
+    await activateEnvironment(item.environment.path, executor, packageTreeProvider, envTreeProvider);
+}
+
 async function activateEnvironment(
     pythonPath: string,
     executor: PythonExecutor,
-    packageTreeProvider: PackageTreeProvider
+    packageTreeProvider: PackageTreeProvider,
+    envTreeProvider?: EnvironmentTreeProvider
 ): Promise<void> {
     // Determine the actual python executable path
     let executablePath = pythonPath;
@@ -130,6 +140,11 @@ async function activateEnvironment(
     // Clear package cache and refresh
     packageTreeProvider.clearCache();
     packageTreeProvider.refresh();
+
+    // Refresh environment tree to update active state
+    if (envTreeProvider) {
+        await envTreeProvider.refresh();
+    }
 
     vscode.window.showInformationMessage(`Switched to: ${pythonPath}`);
 
