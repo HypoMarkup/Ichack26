@@ -1,0 +1,199 @@
+{
+  "name": "pippal",
+  "displayName": "PipPal",
+  "description": "Intelligent pip package management for VS Code",
+  "version": "0.1.0",
+  "publisher": "HypoMarkup",
+  "icon": "resources/package3.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HypoMarkup/PipPal"
+  },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:pippal.createVenv",
+    "onCommand:pippal.searchPackage",
+    "onView:installedPackages",
+    "onView:pythonEnvironments",
+    "workspaceContains:**/*.py",
+    "workspaceContains:requirements.txt"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "pippal.createVenv",
+        "title": "PipPal: Create Virtual Environment",
+        "icon": "$(add)"
+      },
+      {
+        "command": "pippal.installPackage",
+        "title": "PipPal: Install Package"
+      },
+      {
+        "command": "pippal.uninstallPackage",
+        "title": "PipPal: Uninstall Package"
+      },
+      {
+        "command": "pippal.searchPackage",
+        "title": "PipPal: Search PyPI",
+        "icon": "$(search)"
+      },
+      {
+        "command": "pippal.autoInstallFromImports",
+        "title": "PipPal: Install Missing Imports",
+        "icon": "$(desktop-download)"
+      },
+      {
+        "command": "pippal.installFromRequirements",
+        "title": "PipPal: Install from requirements.txt",
+        "icon": "$(file-text)"
+      },
+      {
+        "command": "pippal.generateRequirements",
+        "title": "PipPal: Generate requirements.txt",
+        "icon": "$(save)"
+      },
+      {
+        "command": "pippal.switchEnvironment",
+        "title": "PipPal: Switch Python Environment",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "pippal.showDependencies",
+        "title": "PipPal: Show Dependencies"
+      },
+      {
+        "command": "pippal.showDependencyGraph",
+        "title": "PipPal: Show Dependency Graph",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "pippal.refreshPackages",
+        "title": "PipPal: Refresh Package List",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "pippal.deleteVenv",
+        "title": "PipPal: Delete Virtual Environment",
+        "icon": "$(trash)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "pippal",
+          "title": "PipPal",
+          "icon": "$(package)"
+        }
+      ]
+    },
+    "views": {
+      "pippal": [
+        {
+          "id": "installedPackages",
+          "name": "Installed Packages"
+        },
+        {
+          "id": "pythonEnvironments",
+          "name": "Python Environments"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "pippal.autoInstallFromImports",
+          "when": "view == installedPackages",
+          "group": "navigation@1"
+        },
+        {
+          "command": "pippal.installFromRequirements",
+          "when": "view == installedPackages",
+          "group": "navigation@2"
+        },
+        {
+          "command": "pippal.searchPackage",
+          "when": "view == installedPackages",
+          "group": "navigation@3"
+        },
+        {
+          "command": "pippal.generateRequirements",
+          "when": "view == installedPackages",
+          "group": "navigation@4"
+        },
+        {
+          "command": "pippal.showDependencyGraph",
+          "when": "view == installedPackages",
+          "group": "navigation@5"
+        },
+        {
+          "command": "pippal.refreshPackages",
+          "when": "view == installedPackages",
+          "group": "navigation@6"
+        },
+        {
+          "command": "pippal.createVenv",
+          "when": "view == pythonEnvironments",
+          "group": "navigation"
+        },
+        {
+          "command": "pippal.switchEnvironment",
+          "when": "view == pythonEnvironments",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "pippal.uninstallPackage",
+          "when": "view == installedPackages && viewItem == package"
+        },
+        {
+          "command": "pippal.showDependencies",
+          "when": "view == installedPackages && viewItem == package"
+        },
+        {
+          "command": "pippal.deleteVenv",
+          "when": "view == pythonEnvironments && viewItem == environment"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "PipPal",
+      "properties": {
+        "pippal.pythonPath": {
+          "type": "string",
+          "default": "python3",
+          "description": "Path to Python executable"
+        },
+        "pippal.autoDetectVenv": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically detect virtual environments"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile",
+    "lint": "eslint src --ext ts"
+  },
+  "devDependencies": {
+    "@types/node": "^16.0.0",
+    "@types/vscode": "^1.70.0",
+    "@typescript-eslint/eslint-plugin": "^5.0.0",
+    "@typescript-eslint/parser": "^5.0.0",
+    "eslint": "^8.0.0",
+    "typescript": "^4.7.0"
+  },
+  "dependencies": {}
+}
