@@ -190,7 +190,7 @@ Your `package.json` already has:
   "categories": ["Other"],
   "repository": {
     "type": "git",
-    "url": "https://github.com/HypoMarkup/Ichack26"
+    "url": "https://github.com/HypoMarkup/PipPal"
   }
 }
 ```

@@ -7,7 +7,7 @@
   "icon": "$(box)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/HypoMarkup/Ichack26"
+    "url": "https://github.com/HypoMarkup/PipPal"
   },
   "license": "MIT",
   "engines": {

@@ -91,4 +91,4 @@ MIT
 
 ---
 
-**Built for ICHack 2026** | [GitHub Repository](https://github.com/HypoMarkup/Ichack26)
+**Built for ICHack 2026** | [GitHub Repository](https://github.com/HypoMarkup/PipPal)
